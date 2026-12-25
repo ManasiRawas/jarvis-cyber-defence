@@ -86,7 +86,7 @@ export class City {
     for (const n of l.next) if (n.from >= -1 && n.from !== n.t) { const b = this.net.hosts[n.t], a = n.from < 0 ? { x: -56, z: b.z * 1.3 } : this.net.hosts[n.from], A = new THREE.Vector3(a.x, 3, a.z), Z = new THREE.Vector3(b.x, this.B[n.t].top + .4, b.z), C = A.clone().add(Z).multiplyScalar(.5); C.y += 6 + A.distanceTo(Z) * .28; this.arcs.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, C, Z), 40, .05 + .1 * n.p / best, 6), new THREE.MeshBasicMaterial({ color: NEXT, transparent: true, opacity: .25 + .6 * n.p / best, blending: THREE.AdditiveBlending, depthWrite: false }))) }
   }
   frame(t: number) {
-    const dt = Math.min(.05, t - this.last); this.last = t; if (this.waking && this.awake < 3) this.awake += dt * .75
+    const real = Math.min(.5, t - this.last), dt = Math.min(.1, real); this.last = t; if (this.waking && this.awake < 3) this.awake += real * .75
     if (this.goal) { this.cam.position.lerp(this.goal.p, 1 - Math.exp(-3 * dt)); this.ctl.target.lerp(this.goal.t, 1 - Math.exp(-3 * dt)); if (this.cam.position.distanceTo(this.goal.p) < .3) this.goal = null }
     this.ctl.update(); const l = this.look, col = new THREE.Color(), v = new THREE.Vector3(), W = this.box.clientWidth, H = this.box.clientHeight, spots: number[][] = []
     const nx = new Map(l?.next.map(n => [n.t, n.p]) ?? []), order = this.B.slice().sort((a, b) => this.rank(b, nx) - this.rank(a, nx))
