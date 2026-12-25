@@ -9,7 +9,7 @@ export class Guard {
   /** The minutes around the moment each computer first looked taken over, so JARVIS can still explain itself later. */
   moment = new Map<number, Guard['past']>()
   b: Brain; net: Net; typical: Typical
-  constructor(b: Brain, net: Net, typical: Typical) { this.b = b; this.net = net; this.typical = typical; this.st = b.start(net.hosts.length); this.bel = { ...b.belief(this.st), on: 0 }; this.facts = [] // it has seen nothing yet, so it suspects nothing }
+  constructor(b: Brain, net: Net, typical: Typical) { this.b = b; this.net = net; this.typical = typical; this.st = b.start(net.hosts.length); this.bel = { ...b.belief(this.st), on: 0 }; this.facts = [] /* it has seen nothing yet, so it suspects nothing */ }
   see(m: Minute, iso: boolean[], cut: boolean[]) {
     this.facts = Brain.facts(this.net, iso, cut); this.past.push({ st: this.st, m, facts: this.facts }); if (this.past.length > 6) this.past.shift()
     this.st = this.b.watch(this.st, m, this.facts, this.net.reach); this.bel = this.b.belief(this.st); this.guess = this.b.next(this.st, this.facts, 3)
