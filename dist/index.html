@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>JARVIS cyber defence</title>
+<meta name="claude:search" content="A live 3D city that stands for a company's computer network. An AI called JARVIS watches the traffic, warns when a cyber attack is forming, predicts the attacker's next move and prepares a block for a person to approve. Visitors can also play the attacker against it, talk to it, use hand control, or draw their own network.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">  <script type="module" crossorigin src="./assets/index-BKesPCFA.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-TcTZh_SD.css">
+</head>
+<body>
+<claude-header id="bar">
+  <h1>JARVIS</h1>
+  <div class="seg" role="group" aria-label="Your side"><button id="mDefend" aria-pressed="true">Defend</button><button id="mAttack" aria-pressed="false">Attack</button></div>
+  <nav><button id="bDraw">Draw your company</button><button id="bHand">Hand control</button><button id="bScore">How good is it?</button><button id="bVoice" aria-pressed="true">Voice on</button></nav>
+</claude-header>
+<main class="asleep">
+  <div id="city" aria-label="The company as a 3D city"></div><div id="labels" aria-hidden="true"></div>
+  <aside id="panel" aria-live="off"></aside>
+  <section id="talk">
+    <p id="said" aria-live="polite"></p>
+    <form id="ask"><input id="q" type="text" autocomplete="off" placeholder="Ask JARVIS, or say what to do" aria-label="Ask JARVIS"><button id="mic" type="button" aria-label="Speak">Speak</button><button>Ask</button></form>
+    <div id="chips"></div>
+  </section>
+  <div id="clock"><button id="bPlay">Pause</button><span id="mins"></span><button id="bSpeed">Speed 1×</button><button id="bNew">New attack</button><label><input type="checkbox" id="truth"> Show the real attacker</label></div>
+  <div id="cam" hidden><video id="vid" muted playsinline></video><p id="camSay"></p></div><div id="cursor" hidden></div>
+  <div id="wake"><div><h2>One step ahead of the attacker.</h2><p>JARVIS watches a company's network, spots a cyber attack as it forms, and predicts the next move before the damage is done. You make the final call.</p><button id="go">Wake up, JARVIS</button><small>Aurelia Bank and every attack here are simulated. Nothing touches a real network.</small></div></div>
+</main>
+<dialog id="dlg"><form method="dialog"><button aria-label="Close">Close</button></form><div id="dbody"></div></dialog>
+<script>/* When Streamlit hosts the page, tell it the page is ready and how tall to be. */
+if(parent!==self&&new URLSearchParams(location.search).has('streamlitUrl')){const m=(type,x)=>parent.postMessage({isStreamlitMessage:true,type,...x},'*');m('streamlit:componentReady',{apiVersion:1});m('streamlit:setFrameHeight',{height:820})}</script>
+</body></html>

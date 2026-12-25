@@ -1,0 +1,1 @@
+Hand tracking files in web/public/hands are from MediaPipe Hands (Apache 2.0). Attack step orders in data/playbooks.json are derived from MITRE Attack Flow (Apache 2.0). MITRE ATT&CK is a registered trademark of The MITRE Corporation.

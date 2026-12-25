@@ -1,0 +1,7 @@
+node_modules
+*.bin
+*.ndjson
+__pycache__
+*.pt
+!brain/brain.pt
+data/duel_*.json
