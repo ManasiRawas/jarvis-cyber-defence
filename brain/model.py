@@ -1,4 +1,4 @@
-"""JARVIS's brain: a small world model of a network under attack.
+"""Countermove's brain: a small world model of a network under attack.
 watch()   reads each minute of traffic and keeps a belief about every computer.
 imagine() steps that belief forward to a move that has not happened yet."""
 import torch,torch.nn as nn

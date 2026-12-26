@@ -1,4 +1,4 @@
-// What an ordinary minute looks like for each kind of computer. JARVIS uses it to explain what is odd.
+// What an ordinary minute looks like for each kind of computer. Countermove uses it to explain what is odd.
 import fs from 'node:fs'; import { randomNet, rng, TYPES } from './net.ts'; import { World, SIGNALS } from './attack.ts'
 const A = TYPES.map(() => SIGNALS.map(() => [] as number[]))
 for (let c = 0; c < 400; c++) { const r = rng(4242 + c * 31), n = randomNet(r), w = new World(n, r); for (let t = 0; t < 30; t++) w.minute().x.forEach((v, i) => v.forEach((q, k) => A[TYPES.indexOf(n.hosts[i].type)][k].push(q))) }

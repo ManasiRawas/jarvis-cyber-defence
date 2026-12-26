@@ -38,12 +38,19 @@ const host = (id: number, type: NType, name: string, people: number, weak: numbe
 
 /** A random company, so the brain never learns one map by heart. */
 export function randomNet(r: Rng): Net {
+  if (r() < .4) return smallNet(r)
   const n: [NType, number][] = [['web', r.int(1, 3)], ['gateway', r.int(1, 2)], ['desk', r.int(4, 10)], ['app', r.int(2, 5)], ['files', r.int(1, 2)], ['identity', r.int(1, 2)], ['admin', 1], ['data', r.int(1, 2)], ['backup', r.int(0, 1)]]
   const hosts: Host[] = []
   for (const [t, k] of n) for (let i = 0; i < k; i++) hosts.push(host(hosts.length, t, `${t} ${i + 1}`, Math.round(Math.exp(r() * 5.4)), r()))
   return { hosts, reach: wire(hosts, r) }
 }
 
+/** A small office: a few computers, one login server, and almost everything can reach everything. */
+export function smallNet(r: Rng): Net {
+  const n: [NType, number][] = [['web', r.int(0, 1)], ['gateway', r.int(0, 1)], ['desk', r.int(2, 7)], ['app', r.int(0, 1)], ['files', r.int(0, 1)], ['identity', 1], ['admin', r() < .3 ? 1 : 0], ['data', r.int(0, 1)]], hosts: Host[] = []
+  for (const [t, k] of n) for (let i = 0; i < k; i++) hosts.push(host(hosts.length, t, `${t} ${i + 1}`, r.int(1, 4), .5))
+  return { hosts, reach: hosts.map(a => hosts.map(b => a.id !== b.id && (allowed(a.type, b.type) || a.type === 'desk') && r() > .04)) }
+}
 /** The company in the live app (invented). It is never used in training. */
 export function aurelia(): Net {
   const L: [NType, string, number, number, number, number][] = [

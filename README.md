@@ -1,69 +1,83 @@
-# JARVIS: one step ahead of a cyber attack
+# Countermove: see a cyber attack while there is still time to stop it
 
-**[Open the live app](https://manasi-jarvis-cyber.streamlit.app)**
+**[Open the live app](https://manasi-countermove.streamlit.app)** · Built by [Manasi Rawas](https://linkedin.com/in/manasi-rawas-analytics)
 
-![JARVIS warns that the sales team's computers are taken over, predicts the next move and offers a block](docs/attack.png)
+![Countermove warns that a computer in a real recorded attack is taken over, lists the likely next moves and offers a block](docs/attack.png)
 
-Cyber attacks move step by step, and most tools react to what has already happened. JARVIS watches a company's network live, spots an attack forming, predicts the attacker's **next move**, and prepares a block. A person always makes the final call.
+Cyber attacks move step by step, and most tools report what has already happened. Countermove watches a company's network by itself, warns when an attack is forming, lists the attacker's most likely **next moves**, and prepares the block. A person always approves it.
 
-The problem is real: it is **SIH26153, "AI based Network Attack Forecasting from Network Traffic Data"**, published by India's National Technical Research Organisation for Smart India Hackathon 2026. This is an independent project, not a hackathon entry.
+The problem is real: **SIH26153, "AI based Network Attack Forecasting from Network Traffic Data"**, published by India's National Technical Research Organisation for Smart India Hackathon 2026. This is an independent project, not a hackathon entry.
 
-## What it does
-| Power | In the app |
+## See it work
+The app opens on real network traffic, recorded while security professionals re-enacted the APT29 hacker group. Nobody chooses the attack. It warns 12 minutes before data is stolen, and if you approve the block it shows what the attacker did next in the real recording that can no longer happen.
+
+## Use it on a real network
+| | |
 |---|---|
-| **Sees** | Reads 15 kinds of traffic signal per computer every minute. Reads a drawn network diagram and builds a city from it. Hand control through the camera. |
-| **Warns** | Raises the alarm when the pattern looks like an attack, and gives its reasons. |
-| **Predicts** | Names the next move and the exact computer, and dreams dozens of futures to estimate the danger. |
-| **Acts** | Tests blocks on a copy of the company, recommends one, waits for your yes, and can undo it. |
-| **Talks** | Speaks, listens and answers questions. It needs no AI service to understand you. |
-
-You can also **play the attacker**. JARVIS seals its guess before each of your moves.
+| **In the browser** | Load Zeek logs, a packet capture (pcap, pcapng), a NetFlow or CICFlowMeter CSV, or Windows event logs. The city is built from the computers it finds. The files never leave the browser. |
+| **On duty** | `node sim/watch.ts /opt/zeek/logs/current --webhook URL` follows live Zeek logs and sends a warning to Slack or any webhook. |
+| **After a warning** | An incident report to download, and firewall rules for the blocks you approved. It never changes a network by itself. |
 
 ## How it works
 ```
-simulated company + attacker (TypeScript)  ->  thousands of stories  ->  world model (PyTorch)
-                 |                                                             |
-                 +---- the same simulator runs live in the browser <---- same weights, same maths
+network logs -> signals per computer per minute -> world model (PyTorch) -> next moves + futures -> a block to approve
+                                                        ^
+thousands of simulated companies and attackers ---------+   (training only)
 ```
-- **World model.** A graph network with memory. `watch()` updates a belief about every computer from traffic. `imagine()` steps that belief forward to a move that has not happened yet, which is how it looks several moves ahead.
-- **Real attack order.** The order of attack steps comes from 33 real incidents in MITRE's Attack Flow library. 12 of them were never used in training.
+- **World model.** A graph network with memory. `watch()` updates a belief about every computer from its traffic. `imagine()` steps that belief forward to a move that has not happened yet, so it can look several moves ahead and test a block on a copy of the company.
+- **One written rule beside the model.** A computer that keeps a steady line open for 8 minutes to an outside address nobody looked up by name is a warning by itself. The model forgets patient attackers; the rule does not.
+- **Real attack order.** Training attackers follow step orders from 21 real incidents in MITRE's Attack Flow library. 12 more were kept for testing.
 - **Reasons.** It removes one clue at a time, replays the last minutes, and measures how far the suspicion drops.
 
 ## How good is it?
-Tested on companies it never trained on, with attack step orders from 12 real incidents it never saw (659 attacks, 6,272 predictions):
+**On real recordings: 5 of 7 attacks caught, 3 of the 5 it had never seen.**
 
-| | JARVIS | Simple model (logistic regression) |
+| Recording | Used while building | Warned | |
+|---|---|---|---|
+| APT29, recording 1 | yes | 12 minutes before the theft | Right computer and next step. Wrong about where it would spread. |
+| APT29, recording 2 | yes | as it first spread | That spread was on its list one minute before. |
+| APT29, second run of attack 1 | no | as it first spread | Right computers, wrong next target. |
+| APT29, second run of attack 2 | no | 2 minutes before it first spread | Named the next computer and the password theft beforehand. Missed the last spread. |
+| APT3, 3 May | no | in the first minutes | Named the login server about 39 minutes before the attacker reached it. Blamed two computers without good reason. |
+| APT3, 14 May | no | **missed** | The log lacks the name lookups it needs to spot a hidden line. |
+| APT3, automated | no | **missed** | Same reason. |
+
+On the first blind run it also raised the alarm in the last two, but only because it mistook a log collector for an attacker. I fixed that, and count both as missed.
+
+**In simulation**, on companies it never trained on, with step orders from 12 incidents it never saw (634 attacks, 4,471 predictions, network model only):
+
+| | Countermove | Simple model (logistic regression) |
 |---|---|---|
-| Exact next move **and** exact computer, top three guesses | **56%** | 24% |
-| Same, first guess only | **29%** | 10% |
-| Which computer is next, top three | **82%** | 60% |
-| Kind of move, top three | 78% | 74% |
+| Exact next move **and** exact computer, top three guesses | **54%** | 25% |
+| Same, first guess only | **28%** | 12% |
+| Which computer is next, top three | **81%** | 62% |
+| Kind of move, top three | 77% | 71% |
 
-It raised the alarm in every one of those attacks, typically 3 minutes after the first move, with a false alarm in 6% of quiet 48-minute stretches.
+It raised the alarm in over 99% of those attacks, typically 2 minutes after the first move, with a false alarm in 8% of quiet 48-minute stretches.
 
-**Does following it save the data?** 96 attacks, each replayed four ways:
+**Does following it save the data?** 96 simulated attacks, each replayed four ways:
 
 | Defender | Attacker reached the data | Blocks on the wrong computer | Working hours stopped per attack |
 |---|---|---|---|
-| Nobody | 71% | | 0 |
-| Simple alarm that blocks the oddest computer | 36% | 15% | 35 |
-| **Person approves JARVIS at once** | **0%** | 17% | 93 |
-| Person approves 3 minutes late | 18% | 13% | 67 |
+| Nobody | 64% |  | 0 |
+| Simple alarm that blocks the oddest computer | 42% | 15% | 23 |
+| **Person approves Countermove at once** | **1%** | 21% | 69 |
+| Person approves 3 minutes late | 15% | 14% | 53 |
 
-On 24 quiet days JARVIS blocked nothing; the simple alarm blocked something on 17% of them. JARVIS's safety costs more lost working time, partly because blocks in this test were never undone. In this test, and in the app, the attacker gives up after being thrown out three times. The balance between safety and lost work was tuned on separate attacks.
+On 24 quiet simulated days it blocked nothing; the simple alarm blocked something on 21% of them. The safety has a price: more working time is lost, partly because blocks in this test were never undone. The simulated attacker gives up after being thrown out three times.
 
 ## What this does not prove
-- All traffic is simulated. It has not been tested on a real network or on recorded real traffic such as CIC-IDS2018 or CTU-13.
-- Guessing *where* the attacker goes is its strength. Guessing the *kind* of move is only a little better than a simple model.
-- Real attackers may do things it has never seen.
+- Seven recordings from training labs are not a busy company. There were no long recordings of ordinary office traffic to measure false alarms on, so expect more of them on a large real network.
+- Its next-move list is useful, not certain. On real recordings it often knew *that* an attacker would spread and was wrong about *where*.
+- It relies on DNS records to spot hidden lines. Without them it misses quiet attackers.
 
 ## Run it
 ```
-npm install && npm run dev          # the app
-streamlit run app.py                # the same app on Streamlit (serves dist/)
-npm test                            # app and simulator tests
-node sim/make_data.ts data/train 6500 100000 && node sim/make_data.ts data/val 500 900000001
+npm install && npm run dev                                  # the app
+node sim/replay.ts web/public/recordings/day1.log           # a recording, minute by minute, in the terminal
+npm test                                                    # tests, including both real recordings
+node sim/make_data.ts data/train 8000 100000 && node sim/make_data.ts data/val 500 900000001
 python brain/train.py 11 && python brain/export.py && python tests/parity.py && python brain/exam.py
 ```
 ## Credits
-MITRE Attack Flow (Apache 2.0). MITRE ATT&CK® is a registered trademark of The MITRE Corporation. The code is TypeScript (app and simulator) and Python (training). Hand tracking: MediaPipe Hands (Apache 2.0). 3D: three.js (MIT). Aurelia Bank is invented. The attacks exist only inside the simulation and contain no working attack code.
+Recordings: [OTRF Security-Datasets](https://github.com/OTRF/Security-Datasets) (MIT). MITRE Attack Flow (Apache 2.0). MITRE ATT&CK® is a registered trademark of The MITRE Corporation. Hand tracking: MediaPipe Hands (Apache 2.0). 3D: three.js (MIT). The simulated bank is invented, and the project contains no working attack code. Built with Claude as coding assistant.

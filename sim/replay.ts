@@ -1,0 +1,11 @@
+// Runs recorded traffic past the brain from the command line and prints what it said, minute by minute.
+//   node sim/replay.ts web/public/recordings/day1.log        (--part=2 picks the second stretch of activity in a file)
+import fs from 'node:fs'; import readline from 'node:readline'; import { TextReader, empty, build } from './logs.ts'; import { Brain } from './brain.ts'; import { Guard } from './guard.ts'
+const J = (p: string) => JSON.parse(fs.readFileSync(new URL('../data/' + p, import.meta.url), 'utf8'))
+export async function replay(files: string[], session = -1) {
+  const o = empty(); for (const f of files) { const r = new TextReader(f, o); for await (const l of readline.createInterface({ input: fs.createReadStream(f) })) r.push(l + '\n'); r.end() }
+  const c = build(o, undefined, undefined, session), g = new Guard(new Brain(J('brain.json')), c.net, J('typical.json')), off = c.net.hosts.map(() => false), out: { min: number; time: string; on: number; alarm: boolean; owned: string[]; next: string[] }[] = []
+  c.minutes.forEach((m, min) => { g.see(m, off, off.slice()); out.push({ min, time: new Date((c.t0 + min * 60) * 1000).toISOString().slice(11, 16), on: g.bel.on, alarm: g.alarm, owned: c.net.hosts.filter(h => g.bel.owned[h.id] > .5).map(h => h.name), next: g.guess.map(z => `${z.a} ${c.net.hosts[z.t].name} ${z.p.toFixed(2)}`) }) })
+  return { c, out }
+}
+if (process.argv[1]?.endsWith('replay.ts')) { const { c, out } = await replay(process.argv.slice(2).filter(a => !a.startsWith('--')), +(process.argv.find(a => a.startsWith('--part='))?.slice(7) ?? 0) - 1); if (c.sessions.length > 1) console.log(`This file holds ${c.sessions.length} separate stretches of activity (choose with --part=N): ${c.sessions.map((s, i) => `${i + 1}: ${new Date(s.from * 1000).toISOString().slice(0, 16)}, ${s.conns} conversations`).join('; ')}`); console.log(`${c.net.hosts.length} computers, ${c.conns} conversations, ${c.minutes.length} minutes: ${c.net.hosts.map((h, i) => `${h.name} ${c.ips[i]} (${h.type})`).join(', ')}`); for (const r of out) console.log(r.time, r.alarm ? 'ALARM' : '     ', r.on.toFixed(2), '| taken over:', r.owned.join(', ') || '-', '| next:', r.next.join(', ')) }

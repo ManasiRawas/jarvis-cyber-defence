@@ -1,0 +1,14 @@
+{
+ "headline": "It caught 5 of 7 real recorded attacks",
+ "intro": "These are recordings of security professionals re-enacting known hacker groups on real Windows computers. Two were used while building Countermove. The other five were set aside and only run once the model was finished.",
+ "rows": [
+  { "name": "APT29, recording 1", "blind": false, "warned": "Yes, 12 minutes before data was stolen", "text": "Found the right computer and named the next step. Expected it to spread to the login server; it went to another computer." },
+  { "name": "APT29, recording 2", "blind": false, "warned": "Yes, as it first spread", "text": "Had that spread on its list one minute before it happened." },
+  { "name": "APT29, second run of attack 1", "blind": true, "warned": "Yes, as it first spread", "text": "Found both computers that were taken over. Expected the wrong next target." },
+  { "name": "APT29, second run of attack 2", "blind": true, "warned": "Yes, 2 minutes before it first spread", "text": "Named the next computer and the password theft before they happened. Missed the last spread." },
+  { "name": "APT3, 3 May", "blind": true, "warned": "Yes, in the first minutes", "text": "Named the login server as the next target about 39 minutes before the attacker reached it. Also blamed two computers without good reason." },
+  { "name": "APT3, 14 May", "blind": true, "warned": "No", "text": "Missed. The log did not say which addresses were looked up by name, which is how it spots a hidden line." },
+  { "name": "APT3, automated attack", "blind": true, "warned": "No", "text": "Missed, for the same reason." }
+ ],
+ "limits": "On the first blind run it did raise the alarm in the last two, but only because it mistook a log collector for an attacker. That mistake was fixed, and the two attacks are counted as missed. The five blind recordings are Windows event logs, which hold less detail than network records."
+}

@@ -1,1 +1,2 @@
 Hand tracking files in web/public/hands are from MediaPipe Hands (Apache 2.0). Attack step orders in data/playbooks.json are derived from MITRE Attack Flow (Apache 2.0). MITRE ATT&CK is a registered trademark of The MITRE Corporation.
+Recordings in web/public/recordings are trimmed copies of the APT29 Zeek logs in OTRF Security-Datasets, Copyright (c) 2021 Open Threat Research Forge, MIT License. 

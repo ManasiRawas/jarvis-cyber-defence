@@ -1,6 +1,6 @@
 // Runs the trained brain in the browser or in Node. Same maths as brain/model.py (tests/parity checks it).
 import { type Net, type Rng, TYPES, facing } from './net.ts'
-import { MOVES, SIGNALS, type Move, type Minute } from './attack.ts'
+import { MOVES, SIGNALS, crowns, type Move, type Minute } from './attack.ts'
 type M = { r: number; c: number; w: Float32Array }
 export type Weights = Record<string, { shape: number[]; data: string }>
 export interface State { h: Float32Array; g: Float32Array }
@@ -90,19 +90,19 @@ function merge(e: [number, number, number][]) { const m = new Map<number, [numbe
 export interface Futures { lose: number; visits: number[]; paths: { a: Move; t: number }[][] }
 /** Dream many futures from here. Rules of the network decide what is possible; the brain decides what is likely. */
 export function futures(b: Brain, st: State, net: Net, iso: boolean[], cut: boolean[], bel: Belief, r: Rng, count = 80, depth = 6): Futures {
-  const n = net.hosts.length, visits = Array(n).fill(0), paths: Futures['paths'] = [], facts = Brain.facts(net, iso, cut), H = net.hosts; let lose = 0
+  const n = net.hosts.length, visits = Array(n).fill(0), paths: Futures['paths'] = [], facts = Brain.facts(net, iso, cut), H = net.hosts, crown = crowns(net); let lose = 0
   for (let c = 0; c < count; c++) {
     const own = bel.owned.map((p, i) => r() < p && !iso[i]), holds = bel.holds.map(p => r() < p); let creds = r() < bel.creds, s = st; const path: Futures['paths'][number] = []
     for (let d = 0; d < depth; d++) {
       const near = (i: number) => own.some((o, j) => o && net.reach[j][i])
       const can = (a: Move, i: number) => !iso[i] && (a === 'scan' ? facing(H[i]) && !own[i] : a === 'breakin' ? (facing(H[i]) || H[i].type === 'desk') && !own[i] : a === 'password' ? !creds && (own[i] || (H[i].type === 'identity' && near(i))) : a === 'look' ? own[i] : a === 'move' ? !own[i] && near(i)
-        : a === 'callhome' ? own[i] && !cut[i] : a === 'collect' ? ['data', 'files', 'backup'].includes(H[i].type) && (own[i] || (creds && near(i))) : a === 'steal' ? own[i] && !cut[i] && holds.some((h, j) => h && (j === i || net.reach[i][j])) : own[i] && ['data', 'files', 'backup', 'app'].includes(H[i].type))
+        : a === 'callhome' ? own[i] && !cut[i] : a === 'collect' ? (own[i] || (creds && near(i) && ['data', 'files', 'backup'].includes(H[i].type))) : a === 'steal' ? own[i] && !cut[i] && holds.some((h, j) => h && (j === i || net.reach[i][j])) : own[i] && (['data', 'files', 'backup', 'app'].includes(H[i].type) || crown.includes(i)))
       const T = MOVES.map(a => H.map(h => h.id).filter(i => can(a, i))), foothold = own.some(Boolean)
       const P = b.moves(s).map((p, a) => (T[a].length && !(foothold && a < 2) ? p : 0)); if (!P.some(p => p > 0)) break
       const a = r.weighted(P), q = b.places(s, a, facts, T[a]), t = T[a][r.weighted(T[a].map(i => q[i]))], m = MOVES[a], ok = r() < b.success(s, a, t)
       path.push({ a: m, t }); visits[t] += 1 / count
       if (ok) { if (m === 'breakin' || m === 'move') own[t] = true; if (m === 'password') creds = true; if (m === 'collect') holds[t] = true }
-      if (ok && ((m === 'damage' && H[t].type === 'data') || (m === 'steal' && holds.some((h, j) => h && H[j].type === 'data')))) { lose++; break }
+      if (ok && ((m === 'damage' && crown.includes(t)) || (m === 'steal' && holds.some((h, j) => h && crown.includes(j))))) { lose++; break }
       s = b.imagine(s, a, t, net.reach)
     }
     paths.push(path)

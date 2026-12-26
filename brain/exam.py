@@ -41,7 +41,7 @@ for name in ('new_companies','unseen_incidents','aurelia'):
     fa=[bool(h[:max(0,f-1)].any()) for h,f in zip(hot,first)]; delay=[int(np.argmax(h[max(0,f-1):])+max(0,f-1)+1-f) if h[max(0,f-1):].any() else None for h,f in zip(hot[att],first[att])]
     own=torch.cat(own).numpy(); y_own=torch.cat(y_own).numpy()
     R[name]=dict(attacks=int(att.sum()),predictions=len(ya),
-      jarvis=dict(move1=top(PA,ya,1),move3=top(PA,ya,3),place1=float((np.argmax((PA[:,:,None]*PW).sum(1),1)==yw).mean()),place3=top((PA[:,:,None]*PW).sum(1),yw,3),both1=joint(PA,PW,ya,yw,1),both3=joint(PA,PW,ya,yw,3)),
+      ours=dict(move1=top(PA,ya,1),move3=top(PA,ya,3),place1=float((np.argmax((PA[:,:,None]*PW).sum(1),1)==yw).mean()),place3=top((PA[:,:,None]*PW).sum(1),yw,3),both1=joint(PA,PW,ya,yw,1),both3=joint(PA,PW,ya,yw,3)),
       simple=dict(move1=top(LA,ya,1),move3=top(LA,ya,3),place1=top(LW,yw,1),place3=top(LW,yw,3),both1=joint(LA,LW9,ya,yw,1),both3=joint(LA,LW9,ya,yw,3)),
       habit_told_the_truth=dict(move1=top(UA,ya,1),move3=top(UA,ya,3)),
       warn=dict(caught=float(np.mean([v is not None for v in delay])),median_minutes=float(np.median([v for v in delay if v is not None])),false_alarm_48min=float(np.mean(hot[~att].any(1))) if (~att).any() else None),

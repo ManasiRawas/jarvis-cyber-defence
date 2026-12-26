@@ -1,7 +1,7 @@
 // Runs thousands of companies and writes what a defender would see, plus the answers.
 import fs from 'node:fs'
 import { TYPES, randomNet, rng, facing, aurelia } from './net.ts'
-import { MOVES, SIGNALS, World, Attacker, randomStyle, type Move } from './attack.ts'
+import { MOVES, SIGNALS, World, Attacker, variedStyle, type Move } from './attack.ts'
 const [, , out, count, seed0, books = 'train', where = 'random', pAttack = '0.8', meddle = '0.4'] = process.argv
 const P = JSON.parse(fs.readFileSync(new URL('../data/playbooks.json', import.meta.url), 'utf8'))
 export const T = 48, N = 28, F = SIGNALS.length
@@ -13,8 +13,8 @@ fs.writeFileSync(new URL('../data/next.json', import.meta.url), JSON.stringify(n
 const x = fs.openSync(out + '.x.bin', 'w'), meta = fs.openSync(out + '.meta.ndjson', 'w')
 for (let c = 0; c < +count; c++) {
   const r = rng(+seed0 + c * 7919), net = where === 'random' ? randomNet(r) : aurelia(), n = net.hosts.length
-  const w = new World(net, r, randomStyle(r), .6 + r() * .9), bad = r() < +pAttack
-  const at = new Attacker(w, r.pick(seqs), next, books === 'test' ? 0 : .25, r.int(3, 12)), buf = new Int16Array(T * N * F), admin: number[][] = [], comp: number[][] = [], flags: number[][] = []
+  const w = new World(net, r, variedStyle(r), .6 + r() * .9, Math.exp(-2.6 * r() + .2)), bad = r() < +pAttack
+  const at = new Attacker(w, r.pick(seqs), next, books === 'test' ? 0 : .25, r.int(0, 14)), buf = new Int16Array(T * N * F), admin: number[][] = [], comp: number[][] = [], flags: number[][] = []
   const helps = bad && r() < +meddle
   for (let t = 0; t < T; t++) {
     if (bad) at.tick()

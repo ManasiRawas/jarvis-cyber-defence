@@ -2,33 +2,33 @@
  "attacks": 96,
  "quiet_days": 24,
  "lost": {
-  "nobody": 0.7083333333333334,
-  "simple alarm": 0.3645833333333333,
-  "jarvis": 0.0,
-  "jarvis, 3 min late": 0.17708333333333334
+  "nobody": 0.6354166666666666,
+  "simple alarm": 0.4166666666666667,
+  "countermove": 0.010416666666666666,
+  "countermove, 3 min late": 0.14583333333333334
  },
  "wrong": {
   "nobody": 0,
-  "simple alarm": 0.14883720930232558,
-  "jarvis": 0.17142857142857143,
-  "jarvis, 3 min late": 0.1308641975308642
+  "simple alarm": 0.14814814814814814,
+  "countermove": 0.21261682242990654,
+  "countermove, 3 min late": 0.14009661835748793
  },
  "quiet": {
   "nobody": 0.0,
-  "simple alarm": 0.16666666666666666,
-  "jarvis": 0.0,
-  "jarvis, 3 min late": 0.0
+  "simple alarm": 0.20833333333333334,
+  "countermove": 0.0,
+  "countermove, 3 min late": 0.0
  },
  "people_minutes": {
   "nobody": 0.0,
-  "simple alarm": 2094.3645833333335,
-  "jarvis": 5593.229166666667,
-  "jarvis, 3 min late": 4032.3125
+  "simple alarm": 1364.8541666666667,
+  "countermove": 4118.0625,
+  "countermove, 3 min late": 3199.2708333333335
  },
  "blocks": {
   "nobody": 0.0,
-  "simple alarm": 2.2395833333333335,
-  "jarvis": 4.375,
-  "jarvis, 3 min late": 4.21875
+  "simple alarm": 2.25,
+  "countermove": 4.458333333333333,
+  "countermove, 3 min late": 4.3125
  }
 }
